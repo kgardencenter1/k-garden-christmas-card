@@ -7,9 +7,7 @@
 <style>
   :root {
     --gold: #ffe48f;
-    --gold-deep: #d49b38;
     --cream: #fffaf0;
-    --crimson: #a81c26;
   }
 
   * {
@@ -23,164 +21,138 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background: #0a1426;
+    background: #071022;
     color: var(--cream);
     font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
     user-select: none;
     touch-action: manipulation;
   }
 
-  .bg-wrap {
+  /* 넓은 PC 화면에서도 9:16 영상이 잘리지 않도록 은은한 블러 배경 + 중앙 시네마 프레임 */
+  .ambient-bg {
     position: fixed;
-    inset: 0;
+    inset: -20px;
     z-index: 0;
-    overflow: hidden;
+    background: url("tree-bg.png") center/cover no-repeat;
+    filter: blur(28px) brightness(0.55) saturate(1.2);
   }
 
-  .bg-img {
+  .stage {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cinema-frame {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: calc(100vh * 9 / 16);
+    max-height: 100%;
+    overflow: hidden;
+    box-shadow: 0 0 60px rgba(0, 0, 0, 0.75);
+  }
+
+  @media (max-aspect-ratio: 9/16) {
+    .cinema-frame {
+      max-width: 100%;
+    }
+  }
+
+  .hero-media {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center 46%;
     display: block;
-    filter: brightness(1.25) contrast(1.04) saturate(1.15);
-    transition: filter 0.7s ease;
   }
 
-  .warm-glow {
-    position: fixed;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background:
-      radial-gradient(ellipse 68% 54% at 50% 56%, rgba(255, 224, 150, 0.24), transparent 72%),
-      radial-gradient(ellipse 90% 35% at 50% 94%, rgba(220, 236, 255, 0.18), transparent 75%),
-      linear-gradient(180deg, rgba(16, 32, 58, 0.12) 0%, rgba(255, 238, 195, 0.06) 58%, rgba(225, 240, 255, 0.14) 100%);
-  }
-
-  .light-tint {
-    position: fixed;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    mix-blend-mode: screen;
-    opacity: 0;
-    transition: background 0.6s ease, opacity 0.6s ease;
+  #heroWebp {
+    display: none;
   }
 
   #fxCanvas {
-    position: fixed;
+    position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     z-index: 2;
-    display: block;
+    pointer-events: auto;
   }
 
   .hud {
-    position: fixed;
+    position: absolute;
     inset: 0;
     z-index: 3;
     pointer-events: none;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: max(22px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom));
+    padding: max(18px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
   }
 
-  .top-bar {
-    position: relative;
+  .top-row {
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    animation: fadeDown 0.9s ease-out;
-  }
-
-  .hero-title {
-    font-family: "Hahmlet", "Pretendard", serif;
-    font-size: clamp(30px, 7.6vw, 44px);
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: #ffeaa0;
-    text-shadow:
-      0 0 24px rgba(255, 215, 110, 0.9),
-      0 0 48px rgba(255, 185, 70, 0.5),
-      0 3px 12px rgba(10, 18, 35, 0.72);
+    justify-content: flex-end;
   }
 
   .sound-btn {
-    position: absolute;
-    top: 2px;
-    right: 0;
     pointer-events: auto;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 232, 165, 0.5);
-    background: rgba(15, 28, 52, 0.5);
+    height: 36px;
+    padding: 0 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 228, 143, 0.55);
+    background: rgba(10, 20, 42, 0.54);
     backdrop-filter: blur(10px);
-    color: #ffeaa0;
-    font-size: 17px;
-    display: flex;
+    color: #ffe89e;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
+    gap: 5px;
     cursor: pointer;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
-    transition: transform 0.2s ease;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
+    transition: transform 0.18s ease;
   }
 
   .sound-btn:active {
-    transform: scale(0.92);
+    transform: scale(0.94);
   }
 
   .bottom-row {
-    width: 100%;
     display: flex;
+    justify-content: flex-start;
     align-items: flex-end;
-    justify-content: space-between;
-    gap: 12px;
   }
 
-  .hint-pill {
-    pointer-events: none;
-    padding: 8px 15px;
+  .open-card-btn {
+    pointer-events: auto;
+    padding: 11px 18px;
     border-radius: 999px;
-    background: rgba(16, 30, 56, 0.62);
-    border: 1px solid rgba(255, 228, 143, 0.52);
+    border: 1.5px solid rgba(255, 228, 143, 0.78);
+    background: linear-gradient(135deg, rgba(168, 28, 38, 0.88), rgba(118, 14, 24, 0.92));
     backdrop-filter: blur(10px);
-    font-size: 12.5px;
-    font-weight: 600;
-    color: #fff8e2;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
-    animation: gentlePulse 2.4s ease-in-out infinite;
-  }
-
-  .signature-block {
-    text-align: right;
-    line-height: 1.32;
-    color: rgba(255, 246, 220, 0.96);
-    text-shadow: 0 1px 10px rgba(8, 14, 28, 0.85);
-    flex-shrink: 0;
-  }
-
-  .sig-shop {
-    font-family: "Hahmlet", "Pretendard", serif;
-    font-size: 14px;
+    color: #fff9e8;
+    font-size: 13.5px;
     font-weight: 700;
-    letter-spacing: 0.04em;
-    color: #ffe699;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow:
+      0 8px 24px rgba(0, 0, 0, 0.42),
+      0 0 20px rgba(255, 215, 110, 0.32);
+    animation: floatBtn 2.4s ease-in-out infinite;
+    transition: transform 0.18s ease;
   }
 
-  .sig-name {
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: 0.03em;
-    color: rgba(255, 248, 232, 0.92);
+  .open-card-btn:active {
+    transform: scale(0.95);
   }
 
-  /* 고급 금박 왁스실 성탄 카드 모달 */
+  /* 성탄 메시지 카드 모달 */
   .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -189,11 +161,11 @@
     align-items: center;
     justify-content: center;
     padding: 20px;
-    background: rgba(6, 12, 26, 0.74);
+    background: rgba(6, 12, 26, 0.76);
     backdrop-filter: blur(14px);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.45s ease;
+    transition: opacity 0.42s ease;
   }
 
   .modal-backdrop.open {
@@ -212,18 +184,18 @@
       radial-gradient(ellipse 70% 40% at 85% 92%, rgba(255, 215, 125, 0.18), transparent 72%),
       linear-gradient(168deg, #142444 0%, #1b315a 48%, #101c38 100%);
     color: #f7f2e8;
-    border: 1.5px solid rgba(255, 226, 142, 0.48);
+    border: 1.5px solid rgba(255, 226, 142, 0.5);
     box-shadow:
       0 28px 70px rgba(0, 0, 0, 0.65),
-      0 0 36px rgba(255, 216, 120, 0.14),
+      0 0 36px rgba(255, 216, 120, 0.16),
       inset 0 0 0 1px rgba(255, 255, 255, 0.1);
-    transform: translateY(24px) scale(0.92) rotateX(8deg);
-    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    transform: translateY(22px) scale(0.94);
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
     text-align: center;
   }
 
   .modal-backdrop.open .card-paper {
-    transform: translateY(0) scale(1) rotateX(0deg);
+    transform: translateY(0) scale(1);
   }
 
   .wax-seal {
@@ -232,7 +204,7 @@
     margin: -62px auto 14px;
     border-radius: 50%;
     background: radial-gradient(circle at 32% 30%, #ea4b58, #a31b26 65%, #5c0a11);
-    border: 2px solid rgba(255, 226, 145, 0.78);
+    border: 2px solid rgba(255, 226, 145, 0.8);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -295,43 +267,34 @@
     font-size: 14px;
     font-weight: 700;
     cursor: pointer;
-    transition: transform 0.15s ease;
   }
 
-  .close-btn:active {
-    transform: scale(0.98);
-  }
-
-  @keyframes fadeDown {
-    from { opacity: 0; transform: translateY(-10px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes gentlePulse {
+  @keyframes floatBtn {
     0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-2px); }
+    50% { transform: translateY(-3px); }
   }
 </style>
 </head>
 <body>
-  <div class="bg-wrap">
-    <img class="bg-img" id="bgImg" src="tree-bg.png" alt="조경수백화점 K가든센터 크리스마스 트리">
-  </div>
-  <div class="warm-glow"></div>
-  <div class="light-tint" id="lightTint"></div>
-  <canvas id="fxCanvas"></canvas>
+  <div class="ambient-bg"></div>
 
-  <div class="hud">
-    <div class="top-bar">
-      <div class="hero-title">메리 크리스마스</div>
-      <button class="sound-btn" id="soundBtn" type="button" aria-label="오르골 음악 켜기/끄기">🔇</button>
-    </div>
+  <div class="stage">
+    <div class="cinema-frame" id="cinemaFrame">
+      <video class="hero-media" id="heroVideo" autoplay muted loop playsinline preload="auto" poster="tree-bg.png">
+        <source src="hero.mp4" type="video/mp4">
+      </video>
+      <img class="hero-media" id="heroWebp" src="hero.webp" alt="조경수백화점 K가든센터 크리스마스 카드">
+      <audio id="carolAudio" src="carol.m4a" loop preload="auto"></audio>
 
-    <div class="bottom-row">
-      <div class="hint-pill" id="hintPill">🎁 보더콜리의 선물을 눌러 카드를 열어보세요</div>
-      <div class="signature-block">
-        <div class="sig-shop">K가든센터</div>
-        <div class="sig-name">배재철 올림</div>
+      <canvas id="fxCanvas"></canvas>
+
+      <div class="hud">
+        <div class="top-row">
+          <button class="sound-btn" id="soundBtn" type="button">🔇 캐롤 켜기</button>
+        </div>
+        <div class="bottom-row">
+          <button class="open-card-btn" id="openCardBtn" type="button">🎁 성탄 카드 열기</button>
+        </div>
       </div>
     </div>
   </div>
@@ -352,793 +315,128 @@
         정원의 꽃처럼 환하게 피어나시길 기원합니다.
       </p>
       <div class="card-sign">밤하늘의 별빛에 마음을 담아 · 배재철 드림</div>
-      <button class="close-btn" id="closeCardBtn" type="button">별빛과 불꽃 계속 보기 ✨</button>
+      <button class="close-btn" id="closeCardBtn" type="button">영상과 불꽃 계속 보기 ✨</button>
     </div>
   </div>
 
 <script>
 (() => {
-  const canvas = document.getElementById('fxCanvas');
-  const ctx = canvas.getContext('2d');
-  const bgImg = document.getElementById('bgImg');
-  const lightTint = document.getElementById('lightTint');
-  const hintPill = document.getElementById('hintPill');
+  const frameEl = document.getElementById('cinemaFrame');
+  const heroVideo = document.getElementById('heroVideo');
+  const heroWebp = document.getElementById('heroWebp');
+  const carolAudio = document.getElementById('carolAudio');
+  const soundBtn = document.getElementById('soundBtn');
+  const openCardBtn = document.getElementById('openCardBtn');
   const cardModal = document.getElementById('cardModal');
   const closeCardBtn = document.getElementById('closeCardBtn');
-  const soundBtn = document.getElementById('soundBtn');
+  const canvas = document.getElementById('fxCanvas');
+  const ctx = canvas.getContext('2d');
 
-  // 실사풍 보더콜리 PNG 로드
-  const collieImg = new Image();
-  let collieReady = false;
-  collieImg.onload = () => { collieReady = true; };
-  collieImg.src = 'collie.png';
-
-  let W = window.innerWidth;
-  let H = window.innerHeight;
-  let DPR = Math.min(window.devicePixelRatio || 1, 2);
-  let skyFlash = 0;
-
-  const THEMES = [
-    { tint: 'radial-gradient(circle at 50% 52%, rgba(255,224,135,0.22), transparent 68%)', opacity: 0.76, filter: 'brightness(1.25) contrast(1.04) saturate(1.15)' },
-    { tint: 'radial-gradient(circle at 50% 48%, rgba(145,228,255,0.24), transparent 70%)', opacity: 0.80, filter: 'brightness(1.23) contrast(1.04) saturate(1.18)' },
-    { tint: 'radial-gradient(circle at 50% 50%, rgba(255,175,205,0.22), transparent 70%)', opacity: 0.76, filter: 'brightness(1.23) contrast(1.04) saturate(1.18)' },
-    { tint: 'radial-gradient(circle at 50% 52%, rgba(160,255,195,0.20), transparent 70%)', opacity: 0.74, filter: 'brightness(1.24) contrast(1.04) saturate(1.16)' }
-  ];
-  let themeIdx = 0;
-
-  function applyTheme(idx) {
-    const t = THEMES[idx % THEMES.length];
-    lightTint.style.background = t.tint;
-    lightTint.style.opacity = t.opacity;
-    bgImg.style.filter = t.filter;
+  // MP4가 없는 환경(미니앱)에서는 자동으로 hero.webp 표시
+  function fallbackToWebp() {
+    heroVideo.style.display = 'none';
+    heroWebp.style.display = 'block';
   }
-  applyTheme(0);
+  heroVideo.addEventListener('error', fallbackToWebp);
+  const srcEl = heroVideo.querySelector('source');
+  if (srcEl) srcEl.addEventListener('error', fallbackToWebp);
 
-  const snowflakes = [];
-  const bokehs = [];
-  const treeTwinkles = [];
-  const starFields = [];
+  heroVideo.play().catch(() => {});
 
-  function initAmbient() {
-    snowflakes.length = 0;
-    bokehs.length = 0;
-    treeTwinkles.length = 0;
-    starFields.length = 0;
-
-    for (let i = 0; i < 78; i++) {
-      snowflakes.push({
-        x: Math.random() * W,
-        y: Math.random() * H,
-        r: 1.1 + Math.random() * 2.5,
-        vy: 0.35 + Math.random() * 0.85,
-        vx: (Math.random() - 0.5) * 0.35,
-        phase: Math.random() * Math.PI * 2,
-        alpha: 0.42 + Math.random() * 0.5
-      });
-    }
-
-    // 금빛 보케 빛망울
-    for (let i = 0; i < 16; i++) {
-      bokehs.push({
-        x: Math.random() * W,
-        y: H * (0.25 + Math.random() * 0.65),
-        r: 10 + Math.random() * 22,
-        vy: -0.15 - Math.random() * 0.25,
-        phase: Math.random() * Math.PI * 2,
-        color: Math.random() < 0.75 ? '255, 224, 138' : '165, 225, 255'
-      });
-    }
-
-    for (let i = 0; i < 42; i++) {
-      const progress = Math.random();
-      const spread = 0.04 + progress * 0.22;
-      treeTwinkles.push({
-        nx: 0.5 + (Math.random() - 0.5) * 2 * spread,
-        ny: 0.29 + progress * 0.51,
-        r: 2.0 + Math.random() * 3.0,
-        phase: Math.random() * Math.PI * 2,
-        speed: 0.025 + Math.random() * 0.035,
-        hue: Math.random() < 0.72 ? '#ffe48f' : (Math.random() < 0.5 ? '#ff9b85' : '#9ee8ff')
-      });
-    }
-
-    for (let i = 0; i < 30; i++) {
-      starFields.push({
-        nx: Math.random(),
-        ny: 0.04 + Math.random() * 0.30,
-        r: 0.9 + Math.random() * 1.5,
-        phase: Math.random() * Math.PI * 2
-      });
-    }
+  // 오르골 캐롤 오디오 제어
+  let soundOn = false;
+  function enableSound() {
+    if (soundOn) return;
+    soundOn = true;
+    soundBtn.textContent = '🔊 캐롤 끄기';
+    carolAudio.play().catch(() => {});
   }
-
-  function resize() {
-    W = window.innerWidth;
-    H = window.innerHeight;
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = W * DPR;
-    canvas.height = H * DPR;
-    canvas.style.width = W + 'px';
-    canvas.style.height = H + 'px';
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    initAmbient();
-  }
-  window.addEventListener('resize', resize);
-  resize();
-
-  // ---- 오르골 캐롤 ----
-  let audioCtx = null;
-  let musicEnabled = false;
-  let musicAutoTried = false;
-  let noteTimer = null;
-  let noteIdx = 0;
-
-  const MELODY = [
-    [392.00, 1], [523.25, 1], [523.25, 0.5], [587.33, 0.5], [523.25, 0.5], [493.88, 0.5],
-    [440.00, 1], [440.00, 1], [440.00, 1], [587.33, 1], [587.33, 0.5], [659.25, 0.5],
-    [587.33, 0.5], [523.25, 0.5], [493.88, 1], [392.00, 1], [392.00, 1], [659.25, 1],
-    [659.25, 0.5], [698.46, 0.5], [659.25, 0.5], [587.33, 0.5], [523.25, 1], [440.00, 1],
-    [392.00, 0.5], [392.00, 0.5], [440.00, 1], [587.33, 1], [493.88, 1], [523.25, 2]
-  ];
-
-  function playMusicBoxNote(freq, durSec) {
-    if (!audioCtx || !musicEnabled) return;
-    const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const osc2 = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = 'sine';
-    osc2.type = 'triangle';
-    osc.frequency.setValueAtTime(freq, now);
-    osc2.frequency.setValueAtTime(freq * 2, now);
-
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.055, now + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.35, durSec * 1.15));
-
-    const g2 = audioCtx.createGain();
-    g2.gain.value = 0.2;
-    osc.connect(gain);
-    osc2.connect(g2);
-    g2.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start(now);
-    osc2.start(now);
-    osc.stop(now + Math.max(0.4, durSec * 1.2));
-    osc2.stop(now + Math.max(0.4, durSec * 1.2));
-  }
-
-  function scheduleNextNote() {
-    if (!musicEnabled) return;
-    const [freq, beats] = MELODY[noteIdx % MELODY.length];
-    const durSec = beats * 0.44;
-    playMusicBoxNote(freq, durSec);
-    noteIdx++;
-    noteTimer = setTimeout(scheduleNextNote, durSec * 1000);
-  }
-
-  function startMusic() {
-    const AudioCtor = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtor) return;
-    if (!audioCtx) audioCtx = new AudioCtor();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    if (musicEnabled) return;
-    musicEnabled = true;
-    soundBtn.textContent = '🔊';
-    scheduleNextNote();
-  }
-
-  function stopMusic() {
-    musicEnabled = false;
-    soundBtn.textContent = '🔇';
-    if (noteTimer) { clearTimeout(noteTimer); noteTimer = null; }
+  function disableSound() {
+    soundOn = false;
+    soundBtn.textContent = '🔇 캐롤 켜기';
+    carolAudio.pause();
   }
 
   soundBtn.addEventListener('click', (e) => {
     e.stopPropagation();
-    if (musicEnabled) stopMusic();
-    else startMusic();
+    if (soundOn) disableSound();
+    else enableSound();
   });
 
-  // ---- 다층 국화/버들 폭죽 ----
-  const rockets = [];
-  const sparks = [];
-  const PALETTES = [
-    ['#ffe885', '#ffbe4d', '#fff8d6'],
-    ['#ff94b8', '#ffd6e6', '#ffe885'],
-    ['#8ee8ff', '#d9f7ff', '#ffe885'],
-    ['#a6ffc4', '#ffe885', '#ffffff'],
-    ['#ffd46b', '#ff8059', '#fff2b8']
-  ];
-
-  function burstFirework(x, y, big = true) {
-    const pal = PALETTES[Math.floor(Math.random() * PALETTES.length)];
-    const count = big ? 76 : 42;
-    const baseSpeed = big ? 4.8 : 3.2;
-    skyFlash = Math.min(0.24, skyFlash + (big ? 0.16 : 0.08));
-
-    for (let i = 0; i < count; i++) {
-      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
-      const spd = baseSpeed * (0.4 + Math.random() * 0.78);
-      sparks.push({
-        x, y,
-        vx: Math.cos(angle) * spd,
-        vy: Math.sin(angle) * spd,
-        color: pal[i % pal.length],
-        size: (big ? 2.6 : 2.0) + Math.random() * 1.5,
-        alpha: 1,
-        decay: 0.011 + Math.random() * 0.008,
-        trail: []
-      });
-    }
-    // 내부 금빛 코어 링
-    if (big) {
-      for (let i = 0; i < 24; i++) {
-        const angle = (Math.PI * 2 * i) / 24;
-        const spd = 2.0;
-        sparks.push({
-          x, y,
-          vx: Math.cos(angle) * spd,
-          vy: Math.sin(angle) * spd,
-          color: '#ffffff',
-          size: 2.0,
-          alpha: 0.95,
-          decay: 0.018,
-          trail: []
-        });
-      }
-    }
-    sparks.push({ x, y, vx: 0, vy: 0, color: '#ffffff', size: big ? 20 : 12, alpha: 0.9, decay: 0.06, flash: true, trail: [] });
-  }
-
-  function launchRocket(tx, ty, big = true) {
-    const startX = tx + (Math.random() - 0.5) * 36;
-    const startY = Math.min(H * 0.76, ty + 180);
-    rockets.push({
-      x: startX, y: startY, tx, ty,
-      vx: (tx - startX) / 18,
-      vy: (ty - startY) / 18,
-      life: 18,
-      big
-    });
-  }
-
-  // ---- 산타 썰매 + 조경수백화점 K가든센터 현수막 + 낙하 화분 ----
-  const sleigh = {
-    x: W * 0.18,
-    speed: Math.max(0.85, W * 0.0014),
-    dropTimer: 0
-  };
-  const droppedItems = [];
-  const landedPots = [];
-
-  function spawnDropFromSleigh() {
-    if (landedPots.length + droppedItems.length >= 6) return;
-    const kind = Math.random() < 0.75 ? 'pot' : 'gift';
-    const targetX = Math.max(W * 0.52, Math.min(W * 0.86, sleigh.x + (Math.random() - 0.5) * 60));
-    const targetY = H * (0.77 + Math.random() * 0.08);
-    droppedItems.push({
-      x: sleigh.x - 18,
-      y: H * 0.21,
-      targetX,
-      targetY,
-      vy: 1.05 + Math.random() * 0.35,
-      swayPhase: Math.random() * Math.PI * 2,
-      kind,
-      plantType: Math.random() < 0.5 ? 'poinsettia' : 'minitree',
-      color: ['#d93848', '#2a8f63', '#d49b38'][Math.floor(Math.random() * 3)]
-    });
-  }
-
-  function drawPot(x, y, scale, plantType) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(scale, scale);
-
-    ctx.fillStyle = 'rgba(20, 35, 65, 0.26)';
-    ctx.beginPath();
-    ctx.ellipse(0, 14, 14, 4.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#c8643c';
-    ctx.beginPath();
-    ctx.moveTo(-10, -2); ctx.lineTo(10, -2);
-    ctx.lineTo(7.5, 13); ctx.lineTo(-7.5, 13);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = '#dc7a52';
-    ctx.fillRect(-11.5, -5, 23, 4.5);
-
-    if (plantType === 'poinsettia') {
-      ctx.fillStyle = '#2d7a47';
-      for (let a = -0.7; a <= 0.7; a += 0.7) {
-        ctx.beginPath();
-        ctx.ellipse(Math.sin(a) * 9, -8, 7, 3.5, a, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.fillStyle = '#e03545';
-      for (let i = 0; i < 6; i++) {
-        ctx.save();
-        ctx.translate(0, -11);
-        ctx.rotate((Math.PI * 2 * i) / 6);
-        ctx.beginPath();
-        ctx.ellipse(6, 0, 6.2, 2.8, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-      ctx.fillStyle = '#ffe27a';
-      ctx.beginPath();
-      ctx.arc(0, -11, 2.2, 0, Math.PI * 2);
-      ctx.fill();
-    } else {
-      ctx.fillStyle = '#246b42';
-      ctx.beginPath();
-      ctx.moveTo(0, -24); ctx.lineTo(10, -6); ctx.lineTo(-10, -6);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = '#338a57';
-      ctx.beginPath();
-      ctx.moveTo(0, -30); ctx.lineTo(7.5, -15); ctx.lineTo(-7.5, -15);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = '#ffe48f';
-      ctx.beginPath();
-      ctx.arc(0, -31, 2.2, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-
-  function drawGiftBox(x, y, size, color = '#d62839') {
-    ctx.save();
-    ctx.translate(x, y);
-    const s = size;
-    ctx.fillStyle = color;
-    ctx.fillRect(-s / 2, -s / 2, s, s * 0.88);
-    ctx.fillStyle = '#eb3b4d';
-    ctx.fillRect(-s * 0.56, -s * 0.58, s * 1.12, s * 0.24);
-    ctx.fillStyle = '#ffe07d';
-    ctx.fillRect(-s * 0.11, -s * 0.58, s * 0.22, s * 0.96);
-    ctx.fillRect(-s * 0.56, -s * 0.18, s * 1.12, s * 0.18);
-    ctx.restore();
-  }
-
-  function drawSleighAndBanner(t) {
-    const sx = sleigh.x;
-    const sy = H * 0.18 + Math.sin(t * 2.2) * 5;
-    const sc = Math.min(1, Math.max(0.76, W / 420));
-
-    ctx.save();
-    ctx.translate(sx, sy);
-    ctx.scale(sc, sc);
-
-    // 1) 3D 광택 붉은 현수막 (조경수백화점 / K가든센터)
-    const bannerW = 152;
-    const bannerH = 44;
-    const bx = -bannerW - 44;
-    const by = -20;
-
-    ctx.strokeStyle = 'rgba(255, 226, 138, 0.88)';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(-42, -2); ctx.lineTo(bx + bannerW, by + 12);
-    ctx.moveTo(-42, 6); ctx.lineTo(bx + bannerW, by + bannerH - 10);
-    ctx.stroke();
-
-    const wave = Math.sin(t * 4.5) * 3;
-    const grad = ctx.createLinearGradient(bx, by, bx + bannerW, by + bannerH);
-    grad.addColorStop(0, '#7d111a');
-    grad.addColorStop(0.45, '#c92332');
-    grad.addColorStop(0.75, '#a81925');
-    grad.addColorStop(1, '#85131c');
-
-    ctx.save();
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
-    ctx.shadowBlur = 10;
-    ctx.fillStyle = grad;
-    ctx.strokeStyle = '#ffe28a';
-    ctx.lineWidth = 1.6;
-
-    ctx.beginPath();
-    ctx.moveTo(bx, by + wave);
-    ctx.quadraticCurveTo(bx + bannerW * 0.5, by - wave, bx + bannerW, by + 2);
-    ctx.lineTo(bx + bannerW, by + bannerH - 2);
-    ctx.quadraticCurveTo(bx + bannerW * 0.5, by + bannerH - wave, bx, by + bannerH + wave);
-    ctx.lineTo(bx + 8, by + bannerH * 0.5 + wave);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-
-    ctx.fillStyle = '#fffaf0';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = '700 13.5px "Pretendard", sans-serif';
-    ctx.fillText('조경수백화점', bx + bannerW * 0.52, by + 15 + wave * 0.3);
-    ctx.fillStyle = '#ffe48f';
-    ctx.font = '800 14.5px "Pretendard", sans-serif';
-    ctx.fillText('K가든센터', bx + bannerW * 0.52, by + 32 + wave * 0.3);
-
-    // 2) 금빛 별가루 꼬리
-    for (let i = 0; i < 8; i++) {
-      ctx.fillStyle = `rgba(255, 228, 138, ${0.52 - i * 0.055})`;
-      ctx.beginPath();
-      ctx.arc(-44 - i * 7, 8 + Math.sin(t * 6 + i) * 3, 2.3 - i * 0.2, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // 3) 입체 산타 썰매 & 랜턴 빛
-    ctx.save();
-    ctx.fillStyle = 'rgba(255, 224, 130, 0.38)';
-    ctx.beginPath();
-    ctx.arc(20, -2, 16, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    ctx.strokeStyle = '#ffe082';
-    ctx.lineWidth = 2.8;
-    ctx.beginPath();
-    ctx.moveTo(-36, 15);
-    ctx.lineTo(14, 15);
-    ctx.quadraticCurveTo(26, 15, 25, 4);
-    ctx.stroke();
-
-    const sGrad = ctx.createLinearGradient(-34, -12, 16, 11);
-    sGrad.addColorStop(0, '#d62839');
-    sGrad.addColorStop(1, '#8c141f');
-    ctx.fillStyle = sGrad;
-    ctx.beginPath();
-    ctx.moveTo(-34, 11);
-    ctx.lineTo(14, 11);
-    ctx.quadraticCurveTo(21, -2, 6, -4);
-    ctx.lineTo(-10, -4);
-    ctx.quadraticCurveTo(-18, -14, -34, -12);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = '#ffe28a';
-    ctx.lineWidth = 1.4;
-    ctx.stroke();
-
-    // 선물 자루 & 산타
-    ctx.fillStyle = '#2d7a4f';
-    ctx.beginPath(); ctx.arc(-22, -10, 9, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#d62839';
-    ctx.beginPath(); ctx.arc(-6, -12, 8.5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ffd9c2';
-    ctx.beginPath(); ctx.arc(-4, -22, 5.2, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.arc(-3, -19, 4.5, 0, Math.PI); ctx.fill();
-    ctx.fillStyle = '#d62839';
-    ctx.beginPath(); ctx.moveTo(-9, -25); ctx.lineTo(-2, -33); ctx.lineTo(2, -24); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.arc(-2, -33, 2.2, 0, Math.PI * 2); ctx.fill();
-
-    // 4) 루돌프 2마리
-    function drawReindeer(rx, ry, legPhase, isLead) {
-      ctx.save();
-      ctx.translate(rx, ry);
-      ctx.strokeStyle = 'rgba(255, 224, 130, 0.72)';
-      ctx.lineWidth = 1.1;
-      ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(8, -2); ctx.stroke();
-
-      const swing = Math.sin(legPhase) * 6;
-      ctx.strokeStyle = '#7a4b2a';
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.moveTo(-7, 4); ctx.lineTo(-10 - swing, 13);
-      ctx.moveTo(-4, 4); ctx.lineTo(-3 + swing, 13);
-      ctx.moveTo(6, 4); ctx.lineTo(9 + swing, 13);
-      ctx.moveTo(8, 4); ctx.lineTo(4 - swing, 13);
-      ctx.stroke();
-
-      ctx.fillStyle = '#a3673c';
-      ctx.beginPath(); ctx.ellipse(0, 1, 12, 5.5, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(11, -7, 6.2, 4.2, -0.2, 0, Math.PI * 2); ctx.fill();
-      ctx.fillRect(6, -6, 5, 7);
-
-      ctx.strokeStyle = '#dfb888';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(10, -10); ctx.lineTo(7, -18);
-      ctx.moveTo(8, -14); ctx.lineTo(12, -16);
-      ctx.stroke();
-
-      if (isLead) {
-        ctx.fillStyle = '#ff3b4e';
-        ctx.shadowColor = '#ff3b4e';
-        ctx.shadowBlur = 8;
-        ctx.beginPath(); ctx.arc(17, -7, 2.5, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.restore();
-    }
-
-    drawReindeer(42, 4 + Math.sin(t * 5) * 2, t * 9, false);
-    drawReindeer(76, 1 + Math.cos(t * 5) * 2, t * 9 + 1.2, true);
-    ctx.restore();
-  }
-
-  // ---- 실사풍 보더콜리 애니메이션 (트리 뒤에서 선물 물고 걸어 나와 왼쪽 앞자리에 착석!) ----
-  const collieState = {
-    progress: 0,
-    hitBox: { x: 0, y: 0, r: 65 }
-  };
-
-  function drawPhotorealCollie(t) {
-    if (!collieReady) return;
-    if (collieState.progress < 1) {
-      collieState.progress = Math.min(1, collieState.progress + 0.0052);
-    }
-    const p = collieState.progress;
-    const ease = 1 - Math.pow(1 - p, 3);
-
-    // 위치: 트리 뒤 왼쪽(0.41W, 0.72H) -> 트리 왼쪽 앞(0.28W, 0.77H)
-    const cx = W * (0.41 - 0.13 * ease);
-    const cy = H * (0.72 + 0.05 * ease);
-    const walking = p < 0.96;
-    const bob = walking ? Math.abs(Math.sin(t * 8.5)) * 5 : Math.sin(t * 2.2) * 1.4;
-
-    const targetH = Math.min(250, Math.max(155, H * 0.25)) * (0.72 + 0.28 * ease);
-    const targetW = targetH * (collieImg.naturalWidth / collieImg.naturalHeight);
-
-    ctx.save();
-    ctx.translate(cx, cy + bob);
-
-    // 눈 위 부드러운 발자국 그림자
-    ctx.fillStyle = `rgba(18, 32, 60, ${0.32 * ease})`;
-    ctx.beginPath();
-    ctx.ellipse(0, targetH * 0.44, targetW * 0.40, 12, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 입에 문 빨간 선물 상자 위치에 은은한 황금빛 후광
-    const giftOffsetX = targetW * 0.16;
-    const giftOffsetY = -targetH * 0.06;
-    const haloAlpha = (0.35 + Math.sin(t * 4) * 0.18) * ease;
-    const haloGrad = ctx.createRadialGradient(giftOffsetX, giftOffsetY, 4, giftOffsetX, giftOffsetY, 46);
-    haloGrad.addColorStop(0, `rgba(255, 228, 138, ${haloAlpha})`);
-    haloGrad.addColorStop(1, 'rgba(255, 228, 138, 0)');
-    ctx.fillStyle = haloGrad;
-    ctx.beginPath();
-    ctx.arc(giftOffsetX, giftOffsetY, 46, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 실사풍 보더콜리 렌더링 (트리의 눈부신 조명과 어울리도록 미세한 투명도 페이드인)
-    ctx.globalAlpha = Math.min(1, p * 2.4);
-    ctx.drawImage(collieImg, -targetW / 2, -targetH / 2, targetW, targetH);
-
-    // 선물 상자 위 작은 반짝임 별
-    const sp = 0.5 + Math.sin(t * 5) * 0.5;
-    ctx.globalAlpha = sp * ease;
-    ctx.fillStyle = '#fff9d6';
-    ctx.beginPath();
-    ctx.arc(giftOffsetX + 14, giftOffsetY - 14, 2.5, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
-
-    collieState.hitBox = {
-      x: cx + giftOffsetX * 0.5,
-      y: cy,
-      r: Math.max(66, targetW * 0.48)
-    };
-  }
-
-  // ---- 메인 루프 ----
-  let frame = 0;
-  let cardOpenedOnce = false;
-
-  setTimeout(() => launchRocket(W * 0.30, H * 0.24, true), 350);
-  setTimeout(() => launchRocket(W * 0.72, H * 0.22, true), 950);
-
-  function loop() {
-    frame++;
-    const t = frame * 0.016;
-    ctx.clearRect(0, 0, W, H);
-
-    // 폭죽 섬광이 하늘과 눈을 은은하게 비춤
-    if (skyFlash > 0.005) {
-      ctx.fillStyle = `rgba(255, 236, 190, ${skyFlash})`;
-      ctx.fillRect(0, 0, W, H);
-      skyFlash *= 0.92;
-    }
-
-    // 1. 밤하늘 별
-    for (const s of starFields) {
-      const a = 0.35 + Math.sin(t * 2.5 + s.phase) * 0.35;
-      ctx.fillStyle = `rgba(255, 248, 220, ${a})`;
-      ctx.beginPath();
-      ctx.arc(s.nx * W, s.ny * H, s.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // 2. 트리 꼭대기 별빛 광채
-    const starX = W * 0.5;
-    const starY = H * 0.275;
-    const starGlow = 0.42 + Math.sin(t * 3) * 0.14;
-    const sGrad = ctx.createRadialGradient(starX, starY, 2, starX, starY, 44);
-    sGrad.addColorStop(0, `rgba(255, 242, 175, ${starGlow})`);
-    sGrad.addColorStop(1, 'rgba(255, 242, 175, 0)');
-    ctx.fillStyle = sGrad;
-    ctx.beginPath();
-    ctx.arc(starX, starY, 44, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 3. 트리 전구 반짝임
-    for (const tw of treeTwinkles) {
-      const g = 0.45 + Math.sin(frame * tw.speed + tw.phase) * 0.45;
-      ctx.save();
-      ctx.globalAlpha = g;
-      ctx.fillStyle = tw.hue;
-      ctx.shadowColor = tw.hue;
-      ctx.shadowBlur = 10;
-      ctx.beginPath();
-      ctx.arc(tw.nx * W, tw.ny * H, tw.r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    // 4. 금빛 보케 빛망울
-    for (const b of bokehs) {
-      b.y += b.vy;
-      if (b.y < -30) { b.y = H + 30; b.x = Math.random() * W; }
-      const ba = 0.08 + Math.sin(t * 1.6 + b.phase) * 0.05;
-      ctx.fillStyle = `rgba(${b.color}, ${ba})`;
-      ctx.beginPath();
-      ctx.arc(b.x + Math.sin(t + b.phase) * 4, b.y, b.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // 5. 산타 썰매 & 현수막 & 화분 낙하
-    sleigh.x += sleigh.speed;
-    if (sleigh.x > W + 210) sleigh.x = -40;
-    sleigh.dropTimer++;
-    if (sleigh.dropTimer % 165 === 70 && sleigh.x > W * 0.32 && sleigh.x < W * 0.85) {
-      spawnDropFromSleigh();
-    }
-    drawSleighAndBanner(t);
-
-    // 6. 폭죽 로켓 & 불꽃
-    for (let i = rockets.length - 1; i >= 0; i--) {
-      const r = rockets[i];
-      r.x += r.vx; r.y += r.vy; r.life--;
-      ctx.fillStyle = '#ffe89c';
-      ctx.beginPath(); ctx.arc(r.x, r.y, 2.5, 0, Math.PI * 2); ctx.fill();
-      if (r.life <= 0) {
-        burstFirework(r.x, r.y, r.big);
-        rockets.splice(i, 1);
-      }
-    }
-
-    for (let i = sparks.length - 1; i >= 0; i--) {
-      const p = sparks[i];
-      if (p.flash) {
-        ctx.save();
-        ctx.globalAlpha = p.alpha;
-        ctx.fillStyle = p.color;
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-        p.alpha -= p.decay;
-        if (p.alpha <= 0) sparks.splice(i, 1);
-        continue;
-      }
-      p.trail.push({ x: p.x, y: p.y });
-      if (p.trail.length > 7) p.trail.shift();
-
-      p.vx *= 0.972;
-      p.vy = p.vy * 0.972 + 0.048;
-      p.x += p.vx;
-      p.y += p.vy;
-      p.alpha -= p.decay;
-
-      if (p.trail.length > 1) {
-        ctx.save();
-        ctx.strokeStyle = p.color;
-        ctx.globalAlpha = p.alpha * 0.5;
-        ctx.lineWidth = p.size * 0.72;
-        ctx.beginPath();
-        ctx.moveTo(p.trail[0].x, p.trail[0].y);
-        for (let k = 1; k < p.trail.length; k++) ctx.lineTo(p.trail[k].x, p.trail[k].y);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, p.alpha);
-      ctx.fillStyle = p.color;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-
-      if (p.alpha <= 0) sparks.splice(i, 1);
-    }
-
-    if (frame % 200 === 0) {
-      launchRocket(W * (0.22 + Math.random() * 0.56), H * (0.20 + Math.random() * 0.14), false);
-    }
-
-    // 7. 낙하 화분 & 착지 화분
-    for (let i = droppedItems.length - 1; i >= 0; i--) {
-      const d = droppedItems[i];
-      d.y += d.vy;
-      d.x += (d.targetX - d.x) * 0.02 + Math.sin(t * 2.5 + d.swayPhase) * 0.45;
-      ctx.strokeStyle = 'rgba(255, 240, 195, 0.75)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(d.x - 10, d.y - 24); ctx.lineTo(d.x, d.y - 6);
-      ctx.moveTo(d.x + 10, d.y - 24); ctx.lineTo(d.x, d.y - 6);
-      ctx.stroke();
-      ctx.fillStyle = 'rgba(255, 248, 230, 0.88)';
-      ctx.beginPath(); ctx.arc(d.x, d.y - 24, 11, Math.PI, 0); ctx.fill();
-
-      if (d.kind === 'pot') drawPot(d.x, d.y, 0.9, d.plantType);
-      else drawGiftBox(d.x, d.y, 18, d.color);
-
-      if (d.y >= d.targetY) {
-        landedPots.push({ x: d.x, y: d.targetY, kind: d.kind, plantType: d.plantType, color: d.color });
-        droppedItems.splice(i, 1);
-      }
-    }
-
-    for (const lp of landedPots) {
-      if (lp.kind === 'pot') drawPot(lp.x, lp.y, 0.95, lp.plantType);
-      else drawGiftBox(lp.x, lp.y, 20, lp.color);
-    }
-
-    // 8. 실사풍 보더콜리!
-    drawPhotorealCollie(t);
-
-    // 9. 눈송이
-    for (const f of snowflakes) {
-      f.y += f.vy;
-      f.x += f.vx + Math.sin(t + f.phase) * 0.25;
-      if (f.y > H + 8) { f.y = -8; f.x = Math.random() * W; }
-      if (f.x > W + 8) f.x = -8;
-      if (f.x < -8) f.x = W + 8;
-
-      ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
-      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
-    }
-
-    requestAnimationFrame(loop);
-  }
-  requestAnimationFrame(loop);
-
-  // ---- 인터랙션 ----
-  function openCard() {
+  // 카드 모달
+  openCardBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    enableSound();
     cardModal.classList.add('open');
-    if (!cardOpenedOnce) {
-      cardOpenedOnce = true;
-      hintPill.textContent = '밤하늘을 터치하면 폭죽과 조명이 바뀌어요 ✨';
-    }
-  }
-
+  });
   closeCardBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     cardModal.classList.remove('open');
   });
-
   cardModal.addEventListener('click', (e) => {
     if (e.target === cardModal) cardModal.classList.remove('open');
   });
 
+  // 화면 터치 시 은은한 불꽃 스파클 효과
+  let W = 360, H = 640, DPR = 1;
+  const sparks = [];
+  const COLORS = ['#ffe680', '#ffd1e3', '#9ee8ff', '#ffffff'];
+
+  function resize() {
+    const rect = frameEl.getBoundingClientRect();
+    W = rect.width || window.innerWidth;
+    H = rect.height || window.innerHeight;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * DPR;
+    canvas.height = H * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function burst(x, y) {
+    for (let i = 0; i < 42; i++) {
+      const a = (Math.PI * 2 * i) / 42 + (Math.random() - 0.5) * 0.2;
+      const sp = 1.8 + Math.random() * 3.4;
+      sparks.push({
+        x, y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp,
+        color: COLORS[i % COLORS.length],
+        size: 1.8 + Math.random() * 1.4,
+        alpha: 1,
+        decay: 0.018 + Math.random() * 0.01
+      });
+    }
+  }
+
   canvas.addEventListener('pointerdown', (e) => {
-    if (!musicAutoTried) {
-      musicAutoTried = true;
-      startMusic();
-    }
-    const px = e.clientX;
-    const py = e.clientY;
-
-    const dx = px - collieState.hitBox.x;
-    const dy = py - collieState.hitBox.y;
-    if (dx * dx + dy * dy <= collieState.hitBox.r * collieState.hitBox.r) {
-      openCard();
-      return;
-    }
-
-    themeIdx = (themeIdx + 1) % THEMES.length;
-    applyTheme(themeIdx);
-    launchRocket(px, Math.min(py, H * 0.44), true);
+    enableSound();
+    const rect = frameEl.getBoundingClientRect();
+    burst(e.clientX - rect.left, e.clientY - rect.top);
   });
+
+  function loop() {
+    ctx.clearRect(0, 0, W, H);
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const p = sparks[i];
+      p.vx *= 0.96;
+      p.vy = p.vy * 0.96 + 0.04;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.alpha -= p.decay;
+      if (p.alpha <= 0) { sparks.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
 })();
 </script>
 </body>
